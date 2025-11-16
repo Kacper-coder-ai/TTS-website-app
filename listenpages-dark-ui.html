@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ListenPages - Convert Content to MP3</title>
+    <meta name="description" content="Convert web novels, PDFs, and raw text to MP3 audio files">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3b82f6",
+                        secondary: "#1e293b",
+                        accent: "#f59e0b"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-gray-900 text-white">
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-headphones text-blue-400 text-2xl"></i>
+                    <h1 class="text-2xl font-bold text-white">ListenPages</h1>
+                </div>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors">Dashboard</a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors">How It Works</a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors">Login</a>
+                </nav>
+                <button class="md:hidden text-gray-300">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Side - Main Controls -->
+            <div class="bg-gray-800 rounded-lg p-6">
+                <h2 class="text-xl font-semibold mb-6">Convert Content</h2>
+                
+                <!-- Tabs -->
+                <div class="flex border-b border-gray-700 mb-6">
+                    <button id="tab-web" class="tab-button active px-4 py-2 border-b-2 border-blue-400 text-blue-400 font-medium">
+                        Web Novel URL
+                    </button>
+                    <button id="tab-pdf" class="tab-button px-4 py-2 text-gray-400 hover:text-white font-medium">
+                        PDF Upload
+                    </button>
+                    <button id="tab-text" class="tab-button px-4 py-2 text-gray-400 hover:text-white font-medium">
+                        Raw Text
+                    </button>
+                </div>
+
+                <!-- Web Novel URL Tab -->
+                <div id="content-web" class="tab-content active">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Web Novel URL</label>
+                            <input type="url" id="web-url" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-blue-400 focus:ring-1 focus:ring-blue-400" placeholder="https://example.com/novel">
+                            <div id="web-url-error" class="hidden text-red-400 text-sm mt-1"></div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Chapter Count</label>
+                            <input type="number" id="chapter-count" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-blue-400 focus:ring-1 focus:ring-blue-400" placeholder="10" min="1" max="100">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Voice Style</label>
+                                <select class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+                                    <option value="male">Male Voice</option>
+                                    <option value="female">Female Voice</option>
+                                    <option value="neutral">Neutral Voice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Speed</label>
+                                <select class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+                                    <option value="slow">Slow</option>
+                                    <option value="normal" selected>Normal</option>
+                                    <option value="fast">Fast</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="convert-web" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Convert to MP3
+                        </button>
+                        <div id="web-message" class="hidden text-sm mt-2"></div>
+                    </div>
+                </div>
+
+                <!-- PDF Upload Tab -->
+                <div id="content-pdf" class="tab-content hidden">
+                    <div class="space-y-4">
+                        <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center">
+                            <i class="fas fa-file-pdf text-red-400 text-4xl mb-4"></i>
+                            <p class="text-gray-400 mb-4">Drag and drop your PDF file here, or click to browse</p>
+                            <input type="file" id="pdf-file" class="hidden" accept=".pdf">
+                            <button id="browse-pdf" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                Browse Files
+                            </button>
+                            <div id="pdf-file-name" class="text-sm text-gray-300 mt-2 hidden"></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Voice Style</label>
+                                <select class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+                                    <option value="male">Male Voice</option>
+                                    <option value="female">Female Voice</option>
+                                    <option value="neutral">Neutral Voice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Speed</label>
+                                <select class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+                                    <option value="slow">Slow</option>
+                                    <option value="normal" selected>Normal</option>
+                                    <option value="fast">Fast</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="convert-pdf" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Convert PDF to MP3
+                        </button>
+                        <div id="pdf-message" class="hidden text-sm mt-2"></div>
+                    </div>
+                </div>
+
+                <!-- Raw Text Tab -->
+                <div id="content-text" class="tab-content hidden">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Text Content</label>
+                            <textarea id="raw-text" rows="8" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-blue-400 focus:ring-1 focus:ring-blue-400 resize-none" placeholder="Paste your text here..."></textarea>
+                            <div class="flex justify-between text-sm text-gray-400 mt-1">
+                                <span>Character count: <span id="char-count">0</span></span>
+                                <span>Max: 5000 characters</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Voice Style</label>
+                                <select class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+                                    <option value="male">Male Voice</option>
+                                    <option value="female">Female Voice</option>
+                                    <option value="neutral">Neutral Voice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Speed</label>
+                                <select class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+                                    <option value="slow">Slow</option>
+                                    <option value="normal" selected>Normal</option>
+                                    <option value="fast">Fast</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="convert-text" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Convert Text to MP3
+                        </button>
+                        <div id="text-message" class="hidden text-sm mt-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Conversion Queue -->
+            <div class="bg-gray-800 rounded-lg p-6">
+                <h2 class="text-xl font-semibold mb-6">Conversion Queue</h2>
+                <div id="queue-container" class="space-y-4">
+                    <!-- Jobs will be dynamically added here -->
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-inbox text-4xl mb-4"></i>
+                        <p>No conversions in queue</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section - Three Steps -->
+        <div class="mt-12 bg-gray-800 rounded-lg p-8">
+            <h2 class="text-xl font-semibold mb-8 text-center">How It Works</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="bg-blue-500 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-upload text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">1. Input</h3>
+                    <p class="text-gray-400">Provide your web novel URL, upload a PDF, or paste raw text</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-500 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-cogs text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">2. Convert</h3>
+                    <p class="text-gray-400">Choose voice style and speed, then start the conversion process</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-500 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-download text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">3. Download</h3>
+                    <p class="text-gray-400">Get your MP3 file ready for listening anytime, anywhere</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 border-t border-gray-700 mt-12">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                    <i class="fas fa-headphones text-blue-400"></i>
+                    <span class="text-white font-semibold">ListenPages</span>
+                </div>
+                <div class="text-gray-400 text-sm">
+                    &copy; 2024 ListenPages. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sample job data
+        const sampleJobs = [
+            {
+                "id": 1,
+                "type": "URL",
+                "title": "The Great Novel - Chapters 1-5",
+                "status": "completed",
+                "created": "2 hours ago",
+                "duration": "45:30"
+            },
+            {
+                "id": 2,
+                "type": "PDF",
+                "title": "Business Report Q3",
+                "status": "processing",
+                "created": "30 minutes ago",
+                "duration": "15:20",
+                "progress": 65
+            },
+            {
+                "id": 3,
+                "type": "Text",
+                "title": "Meeting Notes",
+                "status": "error",
+                "created": "5 minutes ago",
+                "duration": "05:45"
+            }
+        ];
+
+        // DOM Elements
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const queueContainer = document.getElementById('queue-container');
+        const rawTextArea = document.getElementById('raw-text');
+        const charCount = document.getElementById('char-count');
+        const browsePdfBtn = document.getElementById('browse-pdf');
+        const pdfFileInput = document.getElementById('pdf-file');
+        const pdfFileName = document.getElementById('pdf-file-name');
+
+        // Tab Switching
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.id.replace('tab-', 'content-');
+                
+                // Remove active class from all tabs and contents
+                tabButtons.forEach(tab => tab.classList.remove('active', 'border-blue-400', 'text-blue-400'));
+                tabContents.forEach(content => content.classList.add('hidden'));
+                
+                // Add active class to clicked tab and corresponding content
+                button.classList.add('active', 'border-blue-400', 'text-blue-400');
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+
+        // Character Counter for Raw Text
+        rawTextArea.addEventListener('input', () => {
+            const count = rawTextArea.value.length;
+            charCount.textContent = count;
+            
+            if (count > 5000) {
+                charCount.classList.add('text-red-400');
+            } else {
+                charCount.classList.remove('text-red-400');
+            }
+        });
+
+        // PDF File Browser
+        browsePdfBtn.addEventListener('click', () => {
+            pdfFileInput.click();
+        });
+
+        pdfFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                pdfFileName.textContent = file.name;
+                pdfFileName.classList.remove('hidden');
+            }
+        });
+
+        // Conversion Functions
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.classList.remove('hidden', 'text-red-400', 'text-green-400');
+            element.classList.add(type === 'error' ? 'text-red-400' : 'text-green-400');
+        }
+
+        function addJobToQueue(jobData) {
+            // Remove empty state if it exists
+            const emptyState = queueContainer.querySelector('.text-center');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const jobElement = createJobElement(jobData);
+            queueContainer.insertBefore(jobElement, queueContainer.firstChild);
+        }
+
+        function createJobElement(job) {
+            const jobDiv = document.createElement('div');
+            jobDiv.className = 'bg-gray-700 rounded-lg p-4 border border-gray-600';
+            jobDiv.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded">${job.type}</span>
+                        <h3 class="font-medium">${job.title}</h3>
+                    </div>
+                    <span class="text-gray-400 text-sm">${job.created}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-gray-300">${job.duration}</span>
+                        ${job.status === 'processing' ? `
+                            <div class="flex items-center space-x-2">
+                                <div class="w-24 bg-gray-600 rounded-full h-2">
+                                    <div class="bg-blue-400 h-2 rounded-full" style="width: ${job.progress}%"></div>
+                                </div>
+                                <span class="text-blue-400 text-sm">${job.progress}%</span>
+                            </div>
+                        ` : ''}
+                        ${job.status === 'completed' ? `
+                            <span class="text-green-400 text-sm">Completed</span>
+                        ` : ''}
+                        ${job.status === 'error' ? `
+                            <span class="text-red-400 text-sm">Error</span>
+                        ` : ''}
+                    </div>
+                    <div>
+                        ${job.status === 'completed' ? `
+                            <button class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm transition-colors download-btn">
+                                Download MP3
+                            </button>
+                        ` : ''}
+                        ${job.status === 'error' ? `
+                            <button class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm transition-colors retry-btn">
+                                Retry
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            return jobDiv;
+        }
+
+        // Event Listeners for Conversion Buttons
+        document.getElementById('convert-web').addEventListener('click', () => {
+            const url = document.getElementById('web-url').value;
+            if (!url) {
+                showMessage('web-message', 'Please enter a valid URL', 'error');
+                return;
+            }
+            showMessage('web-message', 'Conversion started successfully!', 'success');
+            
+            // Add sample job to queue
+            setTimeout(() => {
+                addJobToQueue({
+                    "id": Date.now(),
+                    "type": "URL",
+                    "title": url.substring(0, 30) + '...',
+                    "status": "processing",
+                    "created": "Just now",
+                    "duration": "00:00",
+                    "progress": 0
+                });
+            }, 500);
+        });
+
+        document.getElementById('convert-pdf').addEventListener('click', () => {
+            if (!pdfFileInput.files.length) {
+                showMessage('pdf-message', 'Please select a PDF file', 'error');
+                return;
+            }
+            showMessage('pdf-message', 'PDF conversion started!', 'success');
+            
+            setTimeout(() => {
+                addJobToQueue({
+                    "id": Date.now(),
+                    "type": "PDF",
+                    "title": pdfFileInput.files[0].name,
+                    "status": "processing",
+                    "created": "Just now",
+                    "duration": "00:00",
+                    "progress": 0
+                });
+            }, 500);
+        });
+
+        document.getElementById('convert-text').addEventListener('click', () => {
+            const text = rawTextArea.value;
+            if (!text.trim()) {
+                showMessage('text-message', 'Please enter some text', 'error');
+                return;
+            }
+            if (text.length > 5000) {
+                showMessage('text-message', 'Text exceeds 5000 character limit', 'error');
+                return;
+            }
+            showMessage('text-message', 'Text conversion started!', 'success');
+            
+            setTimeout(() => {
+                addJobToQueue({
+                    "id": Date.now(),
+                    "type": "Text",
+                    "title": text.substring(0, 20) + '...',
+                    "status": "processing",
+                    "created": "Just now",
+                    "duration": "00:00",
+                    "progress": 0
+                });
+            }, 500);
+        });
+
+        // Initialize with sample jobs
+        setTimeout(() => {
+            sampleJobs.forEach(job => {
+                addJobToQueue(job);
+            });
+        }, 1000);
+
+        // Prevent default behavior for all anchor tags
+        document.querySelectorAll('a').forEach(anchor => {
+            anchor.addEventListener('click', (e) => {
+                e.preventDefault();
+            });
+        });
+    </script>
+</body>
+</html>
